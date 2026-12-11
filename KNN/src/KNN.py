@@ -1,6 +1,6 @@
 import numpy as np
 from src.distance import euclidean_distance,manhattan_distance
-from src.evalution import accuarcy_score
+from src.evalution import confusion_matrix,accuracy_score,precision_score,recall_score,f1_score
 
 class KNNClassifier:
     def __init__(self,k = 3, metric = "euclidean"):
@@ -51,8 +51,20 @@ class KNNClassifier:
             pred = self.predict_single(x)
             predictions.append(pred)
         return np.array(predictions)
-    def evalution(self,y_true,y_pred):
-        return accuarcy_score(y_true,y_pred)
+    def evaluate(self, y_true, y_pred, positive_label):
+        accuracy = accuracy_score(y_true, y_pred)
+        cm = confusion_matrix(y_true, y_pred)
+        precision = precision_score(y_true, y_pred, positive_label)
+        recall = recall_score(y_true, y_pred, positive_label)
+        f1 = f1_score(y_true, y_pred, positive_label)
+
+        return {
+        "accuracy": accuracy,
+        "confusion_matrix": cm,
+        "precision": precision,
+        "recall": recall,
+        "f1_score": f1
+        }
 
 # Testing
 X = np.array([
@@ -73,12 +85,12 @@ test_samples = np.array([
     [8, 8],
     [2, 4]
 ])
-y_test = np.array(["A","B","A"])
+y_test = np.array(["A", "B", "A"])
 
-# Predictions
 predictions = model.predict(test_samples)
-print("Predictions:", predictions)
 
-# Evalution
-accuracy = model.evalution(y_test,predictions)
-print(f"Accuracy Score :{accuracy:.2f}%")
+results = model.evaluate(y_test, predictions, positive_label="A")
+
+for metric, value in results.items():
+    print(f"{metric}:")
+    print(value)
